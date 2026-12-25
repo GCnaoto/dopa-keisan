@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c1030">
+  <meta name="apple-mobile-web-app-title" content="けいさんバトル！">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>けいさんバトル！</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="meadow.png" as="image">
+  <script defer src="sprites.js"></script>
+  <script defer src="battle.js"></script>
+  <script defer src="game.js"></script>
+  <script>
+    // 公開されたゲームのディレクトリだけをオフライン対応にする。
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(error => console.warn(error));
+      });
+    }
+  </script>
+</head>
+<body>
+  <audio id="bgm" src="battle.mp3" loop preload="none"></audio>
+  <main>
+    <header>
+      <h1 aria-label="けいさんバトル！"><canvas data-art="swords"></canvas><span>けいさん</span><span>バトル!</span></h1>
+      <nav aria-label="メニュー">
+        <button id="trial" class="small" aria-label="しれんモード"><canvas data-art="cup"></canvas>しれん</button>
+        <div id="hearts" role="img" hidden></div>
+        <button id="mode" class="small" aria-haspopup="dialog"><b aria-hidden="true">+</b><span>たしざん</span><i></i></button>
+        <button id="sound" class="small" aria-label="すべてのおと" title="すべてのおと" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h3l5-4v14l-5-4H3z"/><path class="on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg>
+        </button>
+        <button id="settings" class="small" aria-label="せってい・あそびかた" title="せってい・あそびかた">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M9.5 1h5l.65 3 1.55.65 2.6-1.55 3.25 4-2 2.3.35 1.55 2.55 1.4-1.2 4.85-3-.1-1.1 1.25.6 2.85-4.5 2-1.75-2.45h-1l-1.75 2.45-4.5-2 .6-2.85-1.1-1.25-3 .1-1.2-4.85 2.55-1.4.35-1.55-2-2.3 3.25-4 2.6 1.55L8.85 4ZM12 7.6a4.4 4.4 0 1 0 .01 0Z"/></svg>
+        </button>
+      </nav>
+    </header>
+    <section class="battle frame" aria-label="バトル">
+      <div id="scene">
+        <div id="land"></div>
+        <canvas id="field" aria-hidden="true"></canvas>
+        <div class="hud">
+          <div id="points" class="stat"><canvas data-art="star"></canvas>スコア<b id="score">0</b></div>
+          <div id="stage">STAGE 1</div>
+          <div id="countdown" role="timer" aria-label="のこりじかん" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 4v4l3 1"/></svg>
+            <div class="time-track"><i id="timeBar"></i></div>
+            <b id="seconds"></b><span class="sr">びょう</span>
+          </div>
+          <div id="chain" class="stat"><canvas data-art="fire"></canvas><b id="combo">0</b>コンボ</div>
+        </div>
+        <div id="hit" aria-hidden="true"></div>
+        <div id="move" aria-hidden="true"><span id="moveName"></span><span id="speed"></span></div>
+        <div id="super" aria-hidden="true">ひっさつ！</div>
+        <div id="encourage" role="status"></div>
+      </div>
+      <div class="power">
+        <canvas data-art="bolt"></canvas><span>ひっさつゲージ</span>
+        <div id="meter" role="meter" aria-label="ひっさつゲージ" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><i></i><i></i><i></i><i></i><i></i></div>
+        <b><span id="charge">0</span> / 5</b>
+      </div>
+    </section>
+    <section class="panel frame" aria-label="けいさんのもんだい">
+      <div class="question">
+        <div class="progress"><span id="questionType">もんだい</span><b><strong id="turn">1</strong> / <span id="total">10</span></b></div>
+        <div id="equation" aria-live="polite" aria-atomic="true"></div>
+        <button class="small" id="hint"><canvas data-art="bulb"></canvas>ヒント</button>
+        <div id="trialBest" hidden>ベスト<b id="highScore"></b></div>
+      </div>
+      <div id="keys">
+        <button data-digit="1">1</button><button data-digit="2">2</button><button data-digit="3">3</button><button data-digit="4">4</button><button data-digit="5">5</button>
+        <button data-digit="6">6</button><button data-digit="7">7</button><button data-digit="8">8</button><button data-digit="9">9</button><button data-digit="0">0</button>
+        <button id="erase"><svg viewBox="0 0 24 24"><path d="M9 5h12q1 0 1 1v12q0 1-1 1H9L2 12zm3 4 6 6m0-6-6 6"/></svg>けす</button>
+        <button id="attack" class="gold"><canvas data-art="sword"></canvas>こうげき</button>
+      </div>
+    </section>
+    <div class="sr" id="report" role="status"></div>
+  </main>
+  <dialog id="popup" aria-labelledby="title">
+    <div class="modal">
+      <button class="small" id="close" aria-label="とじる">×</button>
+      <h2 id="title" tabindex="-1"></h2>
+      <div id="content"></div>
+    </div>
+  </dialog>
+</body>
+</html>
